@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seamless.ai Company Research</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            padding: 40px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .search-input-group {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input[type="password"] {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .content {
+            padding: 40px;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+
+        .error {
+            background: #fee;
+            border-left: 4px solid #f77;
+            padding: 20px;
+            border-radius: 8px;
+            color: #c33;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .success {
+            background: #efe;
+            border-left: 4px solid #7f7;
+            padding: 20px;
+            border-radius: 8px;
+            color: #3c3;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success.show {
+            display: block;
+        }
+
+        .company-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .company-card h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .company-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-item value {
+            display: block;
+            font-size: 1.2em;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .owner-section {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .owner-section h4 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .owner-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .owner-detail-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .owner-detail-label {
+            font-size: 0.85em;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .owner-detail-value {
+            font-size: 1.05em;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .contact-link {
+            color: #fff;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.2s ease;
+        }
+
+        .contact-link:hover {
+            border-bottom: 1px solid white;
+            opacity: 0.9;
+        }
+
+        .executives-section {
+            margin-top: 40px;
+        }
+
+        .executives-section h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .executive-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .executive-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .executive-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .executive-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .seniority-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .executive-title {
+            font-size: 1.1em;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .executive-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-icon {
+            font-size: 1.2em;
+        }
+
+        .linkedin-link {
+            color: #0077b5;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .linkedin-link:hover {
+            text-decoration: underline;
+            color: #005885;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .no-results-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .search-section {
+                flex-direction: column;
+            }
+
+            .company-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                max-height: 600px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Company Research Tool</h1>
+            <p>Powered by Seamless.ai - Find executives and company information</p>
+        </div>
+
+        <div class="search-section">
+            <input 
+                type="password" 
+                id="apiKey" 
+                placeholder="Enter your Seamless.ai API Key"
+                value="JVyPWPgLsByKOTSERM7rcQh98npI1FPifFCul4qa030M3gGSxxjAao7o9gNo4SrUxOw4d4wkgNjItapSgFLbkmwQOrkALsd0CYqoPCsrze44oEt9pcjpis1cibQvOk6/EY5agNqGbZN7eYx96eem3S/e9p1AOUmuvS/K8AUosUaYDwsB"
+                title="Your API key will not be stored"
+            >
+            <div class="search-input-group">
+                <input 
+                    type="text" 
+                    id="companyName" 
+                    placeholder="Enter company name (e.g., Google, Apple, Microsoft)" 
+                    onkeypress="handleKeyPress(event)"
+                >
+                <button onclick="searchCompany()">Search</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="error" id="errorMsg"></div>
+            <div class="success" id="successMsg"></div>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Searching for company data...</p>
+            </div>
+            <div id="results"></div>
+            <div class="empty-state" id="emptyState">
+                <div class="empty-state-icon">🏢</div>
+                <div class="empty-state-text">Enter a company name and API key to get started</div>
+                <p>Search for any company to find executives, company info, and contact details</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Frontend now calls local proxy at /api/search to avoid CORS and keep the API key off public networks.
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                searchCompany();
+            }
+        }
+
+        async function searchCompany() {
+            const apiKey = document.getElementById('apiKey').value;
+            const companyName = document.getElementById('companyName').value;
+
+            // Validation
+            if (!apiKey.trim()) {
+                showError('Please enter your Seamless.ai API Key');
+                return;
+            }
+
+            if (!companyName.trim()) {
+                showError('Please enter a company name');
+                return;
+            }
+
+            // Clear previous messages
+            clearMessages();
+            showLoading(true);
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('emptyState').style.display = 'none';
+
+            try {
+                // Call the local proxy endpoint (Flask app serves this)
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        apiKey: apiKey,
+                        companyName: companyName,
+                        limit: 50,
+                        page: 1
+                    })
+                });
+
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(`Proxy Error: ${response.status} ${text}`);
+                }
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                // The proxy returns the same JSON shape from Seamless.ai, which has `data` array.
+                if (!data.data || data.data.length === 0) {
+                    showError(`No results found for "${companyName}". Try a different company name.`);
+                    document.getElementById('emptyState').style.display = 'block';
+                    showLoading(false);
+                    return;
+                }
+
+                displayResults(data.data, companyName);
+                showSuccess(`Found ${data.data.length} executives from ${companyName}`);
+
+            } catch (error) {
+                showError(`Error: ${error.message}. Make sure your API key is valid and the proxy server is running.`);
+                document.getElementById('emptyState').style.display = 'block';
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayResults(contacts, searchedCompany) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+
+            // Group by company
+            const companies = {};
+            contacts.forEach(contact => {
+                const company = contact.company || 'Unknown';
+                if (!companies[company]) {
+                    companies[company] = [];
+                }
+                companies[company].push(contact);
+            });
+
+            // Display each company
+            Object.entries(companies).forEach(([companyName, executives]) => {
+                const firstExec = executives[0];
+                
+                // Extract owner (look for C-level, Owner, Founder titles)
+                const owner = executives.find(exec => {
+                    const titleLower = (exec.title || '').toLowerCase();
+                    return titleLower.includes('owner') || 
+                           titleLower.includes('founder') || 
+                           titleLower.includes('ceo') ||
+                           titleLower.includes('president');
+                }) || executives[0];
+
+                const companyHTML = `
+                    <div class="company-card">
+                        <h2>${companyName}</h2>
+                        
+                        <div class="owner-section">
+                            <h4>👤 Company Owner / Primary Contact</h4>
+                            <div class="owner-details-grid">
+                                <div class="owner-detail-item">
+                                    <div class="owner-detail-label">Owner/Executive Name</div>
+                                    <div class="owner-detail-value">${owner.name || 'N/A'}</div>
+                                </div>
+                                <div class="owner-detail-item">
+                                    <div class="owner-detail-label">Title</div>
+                                    <div class="owner-detail-value">${owner.title || 'N/A'}</div>
+                                </div>
+                                <div class="owner-detail-item">
+                                    <div class="owner-detail-label">Department</div>
+                                    <div class="owner-detail-value">${owner.department || 'N/A'}</div>
+                                </div>
+                                <div class="owner-detail-item">
+                                    <div class="owner-detail-label">Seniority Level</div>
+                                    <div class="owner-detail-value">${owner.seniority || 'N/A'}</div>
+                                </div>
+                                <div class="owner-detail-item">
+                                    <div class="owner-detail-label">Location</div>
+                                    <div class="owner-detail-value">${owner.city || 'N/A'}, ${owner.state || owner.country || ''}</div>
+                                </div>
+                                ${owner.liUrl ? `
+                                <div class="owner-detail-item">
+                                    <div class="owner-detail-label">LinkedIn Profile</div>
+                                    <div class="owner-detail-value">
+                                        <a href="${owner.liUrl}" target="_blank" class="contact-link">View Profile →</a>
+                                    </div>
+                                </div>
+                                ` : ''}
+                            </div>
+                            <p style="font-size: 0.85em; opacity: 0.7; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                                <strong>Note:</strong> Phone numbers and emails require additional API credits from Seamless.ai. Contact information can often be found via LinkedIn profiles or company websites.
+                            </p>
+                        </div>
+
+                        <div class="company-info-grid">
+                            <div class="info-item">
+                                <label>Company Name</label>
+                                <value>${companyName}</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Domain</label>
+                                <value>${firstExec.domain || 'N/A'}</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Founded</label>
+                                <value>${firstExec.companyFoundedOn || 'N/A'}</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Employees</label>
+                                <value>${firstExec.employeeSizeRange || 'N/A'}</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Industry</label>
+                                <value>${(firstExec.industries && firstExec.industries.join(', ')) || 'N/A'}</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Location</label>
+                                <value>${firstExec.companyCity || 'N/A'}, ${firstExec.companyState || ''}</value>
+                            </div>
+                            <div class="info-item">
+                                <label>Country</label>
+                                <value>${firstExec.companyCountry || 'N/A'}</value>
+                            </div>
+                            ${firstExec.sicCode ? `
+                            <div class="info-item">
+                                <label>SIC Code</label>
+                                <value>${firstExec.sicCode}</value>
+                            </div>
+                            ` : ''}
+                            <div class="info-item">
+                                <label>Company LinkedIn</label>
+                                <value>
+                                    <a href="${firstExec.companyLIProfileUrl || '#'}" target="_blank" class="contact-link" style="color: white; text-decoration: underline;">
+                                        View Profile →
+                                    </a>
+                                </value>
+                            </div>
+                        </div>
+
+                        <div class="executives-section">
+                            <h3>👥 All Executives & Leadership (${executives.length})</h3>
+                            ${executives.map(exec => `
+                                <div class="executive-card">
+                                    <div class="executive-header">
+                                        <div>
+                                            <div class="executive-name">${exec.name || 'N/A'}</div>
+                                            <div class="executive-title">${exec.title || 'N/A'}</div>
+                                        </div>
+                                        <span class="seniority-badge">${exec.seniority || 'N/A'}</span>
+                                    </div>
+                                    <div class="executive-details">
+                                        <div class="detail-item">
+                                            <span class="detail-icon">🏢</span>
+                                            <span>${exec.department || 'N/A'}</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-icon">📍</span>
+                                            <span>${exec.city || 'N/A'}, ${exec.state || ''}</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-icon">🌍</span>
+                                            <span>${exec.country || 'N/A'}</span>
+                                        </div>
+                                        ${exec.phone ? `
+                                        <div class="detail-item">
+                                            <span class="detail-icon">📞</span>
+                                            <a href="tel:${exec.phone}" class="linkedin-link" style="text-decoration: underline;">${exec.phone}</a>
+                                        </div>
+                                        ` : ''}
+                                        ${exec.email ? `
+                                        <div class="detail-item">
+                                            <span class="detail-icon">📧</span>
+                                            <a href="mailto:${exec.email}" class="linkedin-link" style="text-decoration: underline;">${exec.email}</a>
+                                        </div>
+                                        ` : ''}
+                                        <div class="detail-item" style="grid-column: 1 / -1;">
+                                            <span class="detail-icon">🔗</span>
+                                            ${exec.liUrl ? `<a href="${exec.liUrl}" target="_blank" class="linkedin-link">LinkedIn Profile</a>` : '<span>N/A</span>'}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                resultsDiv.innerHTML += companyHTML;
+            });
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('show', show);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMsg');
+            successDiv.textContent = message;
+            successDiv.classList.add('show');
+        }
+
+        function clearMessages() {
+            document.getElementById('errorMsg').classList.remove('show');
+            document.getElementById('successMsg').classList.remove('show');
+        }
+
+        // Focus on company input on load
+        window.addEventListener('load', () => {
+            document.getElementById('apiKey').focus();
+        });
+    </script>
+</body>
+</html>
