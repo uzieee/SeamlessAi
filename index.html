@@ -427,6 +427,116 @@
             font-size: 1.2em;
             margin-bottom: 10px;
         }
+
+        .bulk-section {
+            padding: 30px 40px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .bulk-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 25px;
+            min-width: 300px;
+            flex: 1;
+            max-width: 500px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .bulk-card h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 1.3em;
+        }
+
+        .bulk-card p {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .bulk-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+
+        .bulk-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .bulk-button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .bulk-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px dashed #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .file-input-wrapper input[type="file"]:hover {
+            border-color: #667eea;
+        }
+
+        .export-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .export-options label {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .export-options input[type="radio"] {
+            display: none;
+        }
+
+        .export-options input[type="radio"]:checked + label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
     </style>
 </head>
 <body>
@@ -452,6 +562,43 @@
                     onkeypress="handleKeyPress(event)"
                 >
                 <button onclick="searchCompany()">Search</button>
+            </div>
+        </div>
+
+        <div class="bulk-section">
+            <div class="bulk-card">
+                <h3>📤 Bulk Export Leads</h3>
+                <p>Export leads from search results or search multiple companies at once</p>
+                <input 
+                    type="text" 
+                    id="bulkExportCompanies" 
+                    class="bulk-input" 
+                    placeholder="Enter company names separated by commas (e.g., Google, Apple, Microsoft)"
+                >
+                <div class="export-options">
+                    <input type="radio" id="formatCsv" name="exportFormat" value="csv" checked>
+                    <label for="formatCsv">CSV</label>
+                    <input type="radio" id="formatJson" name="exportFormat" value="json">
+                    <label for="formatJson">JSON</label>
+                </div>
+                <button class="bulk-button" onclick="exportCurrentResults()">Export Current Results</button>
+                <button class="bulk-button" onclick="bulkExportCompanies()">Search & Export Companies</button>
+            </div>
+
+            <div class="bulk-card">
+                <h3>📥 Bulk Import Leads</h3>
+                <p>Import leads from a CSV file. Download template to see required format.</p>
+                <button class="bulk-button" onclick="downloadTemplate()" style="background: #28a745; margin-bottom: 15px;">Download CSV Template</button>
+                <div class="file-input-wrapper">
+                    <input 
+                        type="file" 
+                        id="importFile" 
+                        accept=".csv"
+                        onchange="handleFileSelect(event)"
+                    >
+                </div>
+                <button class="bulk-button" onclick="importLeads()" id="importButton" disabled>Import Leads</button>
+                <p id="fileInfo" style="font-size: 0.85em; color: #666; margin-top: 10px;"></p>
             </div>
         </div>
 
@@ -734,6 +881,322 @@
         window.addEventListener('load', () => {
             document.getElementById('apiKey').focus();
         });
+
+        // Store current search results for export
+        let currentSearchResults = [];
+
+        // Update displayResults to store results
+        const originalDisplayResults = displayResults;
+        displayResults = function(contacts, searchedCompany) {
+            currentSearchResults = contacts;
+            originalDisplayResults(contacts, searchedCompany);
+        };
+
+        // Bulk Export Functions
+        async function exportCurrentResults() {
+            if (currentSearchResults.length === 0) {
+                showError('No search results to export. Please search for a company first.');
+                return;
+            }
+
+            const apiKey = document.getElementById('apiKey').value;
+            if (!apiKey.trim()) {
+                showError('Please enter your API key');
+                return;
+            }
+
+            const format = document.querySelector('input[name="exportFormat"]:checked').value;
+            
+            try {
+                showLoading(true);
+                const response = await fetch('/api/bulk/export', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        apiKey: apiKey,
+                        leads: currentSearchResults,
+                        format: format
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({ error: 'Export failed' }));
+                    throw new Error(error.error || 'Export failed');
+                }
+
+                // Get filename from Content-Disposition header or use default
+                const contentDisposition = response.headers.get('Content-Disposition');
+                let filename = `leads_export_${Date.now()}.${format}`;
+                if (contentDisposition) {
+                    const filenameMatch = contentDisposition.match(/filename="?(.+?)"?$/);
+                    if (filenameMatch) {
+                        filename = filenameMatch[1];
+                    }
+                }
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.click();
+                URL.revokeObjectURL(url);
+
+                showSuccess(`Exported ${currentSearchResults.length} leads successfully!`);
+            } catch (error) {
+                showError(`Export error: ${error.message}`);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function bulkExportCompanies() {
+            const apiKey = document.getElementById('apiKey').value;
+            if (!apiKey.trim()) {
+                showError('Please enter your API key');
+                return;
+            }
+
+            const companiesInput = document.getElementById('bulkExportCompanies').value;
+            if (!companiesInput.trim()) {
+                showError('Please enter at least one company name');
+                return;
+            }
+
+            const companyNames = companiesInput.split(',').map(c => c.trim()).filter(c => c);
+            if (companyNames.length === 0) {
+                showError('Please enter valid company names');
+                return;
+            }
+
+            try {
+                clearMessages();
+                showLoading(true);
+                document.getElementById('results').innerHTML = '';
+                document.getElementById('emptyState').style.display = 'none';
+
+                // Search for all companies and collect results
+                const allLeads = [];
+                const searchUrl = '/api/search';
+
+                for (const companyName of companyNames) {
+                    try {
+                        const response = await fetch(searchUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                apiKey: apiKey,
+                                companyName: companyName,
+                                limit: 50,
+                                page: 1
+                            })
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.data && data.data.length > 0) {
+                                allLeads.push(...data.data);
+                                console.log(`Found ${data.data.length} leads for ${companyName}`);
+                            }
+                        } else {
+                            console.error(`Error searching ${companyName}: ${response.status}`);
+                        }
+                    } catch (error) {
+                        console.error(`Error searching ${companyName}:`, error);
+                    }
+                    
+                    // Small delay to avoid rate limiting
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                }
+
+                if (allLeads.length === 0) {
+                    showError(`No leads found for the companies: ${companyNames.join(', ')}`);
+                    document.getElementById('emptyState').style.display = 'block';
+                    showLoading(false);
+                    return;
+                }
+
+                // Store results and display them
+                currentSearchResults = allLeads;
+                displayResults(allLeads, companyNames.join(', '));
+                showSuccess(`Found ${allLeads.length} leads from ${companyNames.length} companies. You can now export them using "Export Current Results" button.`);
+
+                // Auto-download option - uncomment if you want automatic download
+                // const format = document.querySelector('input[name="exportFormat"]:checked').value;
+                // await downloadExportFile(allLeads, format);
+
+            } catch (error) {
+                showError(`Error: ${error.message}`);
+                document.getElementById('emptyState').style.display = 'block';
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function downloadExportFile(leads, format) {
+            const apiKey = document.getElementById('apiKey').value;
+            
+            try {
+                const response = await fetch('/api/bulk/export', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        apiKey: apiKey,
+                        leads: leads,
+                        format: format
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Export failed');
+                }
+
+                if (format === 'json') {
+                    const data = await response.json();
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `leads_export_${Date.now()}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                } else {
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `leads_export_${Date.now()}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                }
+            } catch (error) {
+                showError(`Download error: ${error.message}`);
+            }
+        }
+
+        // Bulk Import Functions
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            const importButton = document.getElementById('importButton');
+            const fileInfo = document.getElementById('fileInfo');
+
+            if (file) {
+                if (file.name.endsWith('.csv')) {
+                    importButton.disabled = false;
+                    fileInfo.textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+                    fileInfo.style.color = '#28a745';
+                } else {
+                    importButton.disabled = true;
+                    fileInfo.textContent = 'Please select a CSV file';
+                    fileInfo.style.color = '#dc3545';
+                }
+            } else {
+                importButton.disabled = true;
+                fileInfo.textContent = '';
+            }
+        }
+
+        async function downloadTemplate() {
+            const apiKey = document.getElementById('apiKey').value;
+            if (!apiKey.trim()) {
+                showError('Please enter your API key');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/bulk/template?apiKey=${encodeURIComponent(apiKey)}`);
+                if (!response.ok) {
+                    throw new Error('Failed to download template');
+                }
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'lead_import_template.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+                showSuccess('Template downloaded successfully!');
+            } catch (error) {
+                showError(`Error downloading template: ${error.message}`);
+            }
+        }
+
+        async function importLeads() {
+            const apiKey = document.getElementById('apiKey').value;
+            if (!apiKey.trim()) {
+                showError('Please enter your API key');
+                return;
+            }
+
+            const fileInput = document.getElementById('importFile');
+            if (!fileInput.files || fileInput.files.length === 0) {
+                showError('Please select a CSV file');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('apiKey', apiKey);
+
+            try {
+                showLoading(true);
+                const response = await fetch('/api/bulk/import', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess(result.message);
+                    if (result.imported > 0) {
+                        showSuccess(`Successfully validated ${result.imported} leads. ${result.message}`);
+                    }
+                } else {
+                    showError(result.message || 'Import failed');
+                }
+            } catch (error) {
+                showError(`Import error: ${error.message}`);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Check API endpoints on page load
+        async function checkBulkEndpoints() {
+            const apiKey = document.getElementById('apiKey').value;
+            if (!apiKey.trim()) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/bulk/check', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ apiKey: apiKey })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.export_available || result.import_available) {
+                        console.log('Bulk endpoints available:', result);
+                    }
+                }
+            } catch (error) {
+                console.log('Bulk endpoint check failed:', error);
+            }
+        }
+
+        // Check endpoints when API key changes
+        document.getElementById('apiKey').addEventListener('blur', checkBulkEndpoints);
     </script>
 </body>
 </html>
