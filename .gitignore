@@ -1,0 +1,5 @@
+*.csv
+api-*.json
+__pycache__/
+.venv/
+*.pyc
